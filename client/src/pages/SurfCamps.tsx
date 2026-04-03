@@ -30,7 +30,7 @@ export default function SurfCamps() {
           </p>
           <div className="flex flex-wrap gap-4 text-white/60 text-sm font-body">
             <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Calendar className="w-4 h-4" /> 1 por mes, Viernes a Domingo</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Hotel className="w-4 h-4" /> 1 noche en Radisson</span>
+            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Hotel className="w-4 h-4" /> 1 noche en Radisson Riviera</span>
             <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Utensils className="w-4 h-4" /> Todas las comidas</span>
             <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Users className="w-4 h-4" /> Máx. 12 personas</span>
           </div>
@@ -97,7 +97,7 @@ export default function SurfCamps() {
       <section className="bg-ocean py-16">
         <div className="container text-center">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">Reserva Tu Surf Camp</h2>
-          <p className="text-white/60 font-body mb-6 max-w-xl mx-auto">Cupos limitados a 12 personas por camp. Incluye alojamiento en Radisson, todas las comidas y surfer invitado.</p>
+          <p className="text-white/60 font-body mb-6 max-w-xl mx-auto">Cupos limitados a 12 personas por camp. Incluye alojamiento en Radisson Riviera, todas las comidas y surfer invitado.</p>
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-coral hover:bg-coral-hover text-white px-8 py-3 rounded-md font-display font-semibold transition-colors">
             Reservar por WhatsApp <ArrowRight className="w-4 h-4" />
           </a>

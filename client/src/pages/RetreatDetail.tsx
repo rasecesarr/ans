@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { SURF_RETREATS, WHATSAPP_URL, WHATSAPP_NUMBER, LOCATION, IMAGES } from "@/lib/data";
 import Navbar from "@/components/Navbar";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import StickyCTA from "@/components/StickyCTA";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -63,10 +62,6 @@ export default function RetreatDetail() {
   return (
     <div className="min-h-screen bg-foam">
       <Navbar />
-      <Breadcrumbs crumbs={[
-        { label: "Retreats", href: "/retreats" },
-        { label: retreat.name },
-      ]} />
       <StickyCTA label={retreat.name} price={retreat.price} whatsappLink={whatsappLink} />
 
       {/* ═══════════════════════════════════════════════════════════
@@ -172,7 +167,7 @@ export default function RetreatDetail() {
       </section>
 
       {/* FULL-WIDTH PHOTO BREAK */}
-      <section className="grid grid-cols-3 h-[280px] sm:h-[350px]">
+      <section className="grid grid-cols-3 h-[400px] lg:h-[500px] overflow-hidden">
         <img src={g(1)} alt="Retreat vibes" className="w-full h-full object-cover" />
         <img src={g(2)} alt="Nature" className="w-full h-full object-cover" />
         <img src={g(3)} alt="Community" className="w-full h-full object-cover" />
@@ -305,7 +300,7 @@ export default function RetreatDetail() {
       </section>
 
       {/* PHOTO GRID */}
-      <section className="grid grid-cols-2 md:grid-cols-4 h-[220px] sm:h-[300px]">
+      <section className="grid grid-cols-2 md:grid-cols-4 h-[400px] overflow-hidden">
         <img src={g(4)} alt="Retreat life" className="w-full h-full object-cover" />
         <img src={g(5)} alt="Nature" className="w-full h-full object-cover" />
         <img src={g(6)} alt="Surf" className="w-full h-full object-cover hidden md:block" />
@@ -440,7 +435,7 @@ export default function RetreatDetail() {
       </section>
 
       {/* PHOTO BREAK */}
-      <section className="grid grid-cols-3 h-[250px] sm:h-[300px]">
+      <section className="grid grid-cols-3 h-[400px] lg:h-[500px] overflow-hidden">
         <img src={g(8)} alt="Retreat" className="w-full h-full object-cover" />
         <img src={IMAGES.caracolBeach} alt="Playa Caracol" className="w-full h-full object-cover" />
         <img src={g(10)} alt="Lifestyle" className="w-full h-full object-cover" />

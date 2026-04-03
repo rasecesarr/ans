@@ -546,7 +546,7 @@ export const SURF_CAMPS: SurfCampProduct[] = [
       "Fotografía profesional",
       "Snacks y bebidas",
     ],
-    description: "El primer Surf Camp de la temporada 2026. Diseñado para principiantes que quieren dar el salto de las clases individuales a una inmersión completa de fin de semana. Incluye surfer invitado, alojamiento en Radisson y todas las comidas.",
+    description: "El primer Surf Camp de la temporada 2026. Diseñado para principiantes que quieren dar el salto de las clases individuales a una inmersión completa de fin de semana. Incluye surfer invitado, alojamiento en Radisson Riviera y todas las comidas.",
     saturdaySchedule: [
       { time: "8:00", activity: "Check-in + Bienvenida" },
       { time: "8:30 - 10:30", activity: "Sesión 1: Surf con Surfer Invitado" },
@@ -705,7 +705,7 @@ export const SURF_RETREATS: SurfRetreatProduct[] = [
     description: "La experiencia definitiva de surf en Panamá. 5 noches en el Radisson Riviera con surf diario, un surfer invitado de renombre durante todo el retreat, tours a islas paradisíacas, pensión completa y la mejor comunidad de surf del país.",
     mission: "Transformar tu surf y tu perspectiva. No es solo un viaje, es una inmersión total en la cultura del surf panameño, donde cada ola te acerca más a tu mejor versión como surfista.",
     dailySchedule: [
-      { day: "Día 1", morning: "Check-in en Radisson", afternoon: "Primera clase con Surfer Invitado", evening: "Cena de bienvenida" },
+      { day: "Día 1", morning: "Check-in en Radisson Riviera", afternoon: "Primera clase con Surfer Invitado", evening: "Cena de bienvenida" },
       { day: "Día 2", morning: "Desayuno + 2da clase de surf", afternoon: "Video análisis + playa libre", evening: "Cena grupal" },
       { day: "Día 3", morning: "Desayuno + 3ra clase de surf", afternoon: "Tour Isla Otoque", evening: "Cena grupal" },
       { day: "Día 4", morning: "Desayuno + 4ta clase de surf", afternoon: "Jet Ski tour", evening: "Cena grupal" },

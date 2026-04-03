@@ -72,7 +72,7 @@ export default function Retreats() {
                       </div>
                       <div className="flex items-center justify-between pt-4 border-t border-sand">
                         <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1"><Hotel className="w-4 h-4" /> Radisson</span>
+                          <span className="flex items-center gap-1"><Hotel className="w-4 h-4" /> Radisson Riviera</span>
                           <span className="flex items-center gap-1"><Utensils className="w-4 h-4" /> All-inclusive</span>
                           <span className="flex items-center gap-1"><Star className="w-4 h-4" /> Surfer invitado</span>
                         </div>

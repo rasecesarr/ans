@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { SURF_CAMPS, WHATSAPP_URL, WHATSAPP_NUMBER, LOCATION, IMAGES } from "@/lib/data";
 import Navbar from "@/components/Navbar";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import StickyCTA from "@/components/StickyCTA";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -97,10 +96,6 @@ export default function SurfCampDetail() {
   return (
     <div className="min-h-screen bg-foam">
       <Navbar />
-      <Breadcrumbs crumbs={[
-        { label: "Surf Camps", href: "/surf-camps" },
-        { label: `#${camp.number} ${camp.name}` },
-      ]} />
       <StickyCTA label={`Camp #${camp.number}: ${camp.name}`} price={camp.price} whatsappLink={whatsappLink} />
 
       {/* ═══════════════════════════════════════════════════════════
@@ -213,7 +208,7 @@ export default function SurfCampDetail() {
       </section>
 
       {/* FULL-WIDTH PHOTO BREAK */}
-      <section className="grid grid-cols-3 h-[250px] sm:h-[300px]">
+      <section className="grid grid-cols-3 h-[400px] lg:h-[500px] overflow-hidden">
         <img src={g(1)} alt="Surf lifestyle" className="w-full h-full object-cover" />
         <img src={g(2)} alt="Camp vibes" className="w-full h-full object-cover" />
         <img src={g(3)} alt="Community" className="w-full h-full object-cover" />
@@ -337,7 +332,7 @@ export default function SurfCampDetail() {
       </section>
 
       {/* PHOTO GRID */}
-      <section className="grid grid-cols-2 md:grid-cols-4 h-[200px] sm:h-[280px]">
+      <section className="grid grid-cols-2 md:grid-cols-4 h-[400px] overflow-hidden">
         <img src={g(4)} alt="Lifestyle" className="w-full h-full object-cover" />
         <img src={g(5)} alt="Lifestyle" className="w-full h-full object-cover" />
         <img src={g(6)} alt="Lifestyle" className="w-full h-full object-cover hidden md:block" />
