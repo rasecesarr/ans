@@ -17,6 +17,19 @@ async function startServer() {
       : path.resolve(__dirname, "..", "dist", "public");
 
   app.use(express.static(staticPath));
+  app.use(express.json());
+
+  // Login for CMS Admin
+  app.post("/api/admin/login", (req, res) => {
+    const { password } = req.body;
+    const adminPassword = process.env.ADMIN_PASSWORD || "ans-admin-2026";
+    
+    if (password === adminPassword) {
+      res.json({ success: true, message: "Autenticación exitosa" });
+    } else {
+      res.status(401).json({ success: false, message: "Contraseña incorrecta" });
+    }
+  });
 
   // Handle client-side routing - serve index.html for all routes
   app.get("*", (_req, res) => {

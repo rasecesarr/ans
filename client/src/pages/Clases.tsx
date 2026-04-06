@@ -6,26 +6,37 @@ import { IMAGES, CLASES_BASICAS, PAQUETES, WHATSAPP_URL } from "@/lib/data";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { useCMS } from "@/contexts/CMSContext";
+import { Editable } from "@/components/Editable";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
 const stagger = { visible: { transition: { staggerChildren: 0.12 } } };
 
 export default function Clases() {
+  const { content } = useCMS();
   return (
     <div className="min-h-screen">
       <Navbar />
 
       {/* Hero */}
       <section className="relative pt-20 pb-16 bg-ocean overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <img src={IMAGES.surfKids} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0">
+          <Editable id="clases.hero.image" type="image" src={content.clases.hero.image} alt="Hero Background" className="w-full h-full">
+            <div className="absolute inset-0 bg-ocean/70 pointer-events-none" />
+          </Editable>
         </div>
-        <div className="relative container pt-12">
-          <p className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">Programas ANS</p>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white mb-4">Clases de Surf</h1>
-          <p className="text-white/70 font-body text-lg max-w-2xl">
-            Desde tu primera ola hasta perfeccionar tu técnica. Clases individuales con instructores certificados y paquetes con descuento para progresar más rápido.
-          </p>
+        <div className="relative container pt-12 pointer-events-none">
+          <div className="max-w-2xl pointer-events-auto">
+            <Editable id="clases.hero.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
+              {content.clases.hero.overline}
+            </Editable>
+            <Editable id="clases.hero.title" type="text" as="h1" className="font-display text-4xl sm:text-5xl font-extrabold text-white mb-4">
+              {content.clases.hero.title}
+            </Editable>
+            <Editable id="clases.hero.description" type="textarea" as="p" className="text-white/70 font-body text-lg max-w-2xl">
+              {content.clases.hero.description}
+            </Editable>
+          </div>
         </div>
       </section>
 
@@ -34,8 +45,12 @@ export default function Clases() {
         <div className="container">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp} className="mb-12">
-              <h2 className="font-display text-3xl font-extrabold text-ocean mb-2">Clases Individuales</h2>
-              <p className="text-muted-foreground font-body">Elige tu nivel y reserva tu clase. Todos los equipos incluidos.</p>
+              <Editable id="clases.individual.title" type="text" as="h2" className="font-display text-3xl font-extrabold text-ocean mb-2">
+                {content.clases.individual.title}
+              </Editable>
+              <Editable id="clases.individual.description" type="text" as="p" className="text-muted-foreground font-body">
+                {content.clases.individual.description}
+              </Editable>
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
@@ -78,8 +93,12 @@ export default function Clases() {
           {/* Packages */}
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} id="paquetes">
             <motion.div variants={fadeUp} className="mb-12">
-              <h2 className="font-display text-3xl font-extrabold text-ocean mb-2">Paquetes de Clases</h2>
-              <p className="text-muted-foreground font-body">Ahorra con nuestros paquetes. Transferibles y válidos por 3 meses.</p>
+              <Editable id="clases.packages.title" type="text" as="h2" className="font-display text-3xl font-extrabold text-ocean mb-2">
+                {content.clases.packages.title}
+              </Editable>
+              <Editable id="clases.packages.description" type="text" as="p" className="text-muted-foreground font-body">
+                {content.clases.packages.description}
+              </Editable>
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -133,21 +152,19 @@ export default function Clases() {
       <section className="bg-white py-16">
         <div className="container">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
-            <div>
-              <Award className="w-10 h-10 text-coral mx-auto mb-3" />
-              <h3 className="font-display font-bold text-ocean mb-1">Instructores Certificados</h3>
-              <p className="text-muted-foreground text-sm font-body">Todos nuestros instructores tienen certificación internacional ISA.</p>
-            </div>
-            <div>
-              <Shield className="w-10 h-10 text-coral mx-auto mb-3" />
-              <h3 className="font-display font-bold text-ocean mb-1">Seguro Incluido</h3>
-              <p className="text-muted-foreground text-sm font-body">Todas las clases incluyen seguro de accidentes y equipo de seguridad.</p>
-            </div>
-            <div>
-              <Users className="w-10 h-10 text-coral mx-auto mb-3" />
-              <h3 className="font-display font-bold text-ocean mb-1">Grupos Reducidos</h3>
-              <p className="text-muted-foreground text-sm font-body">Máximo 4 alumnos por instructor para atención personalizada.</p>
-            </div>
+            {content.clases.trust.map((item: any, i: number) => (
+              <div key={item.id}>
+                {i === 0 && <Award className="w-10 h-10 text-coral mx-auto mb-3" />}
+                {i === 1 && <Shield className="w-10 h-10 text-coral mx-auto mb-3" />}
+                {i === 2 && <Users className="w-10 h-10 text-coral mx-auto mb-3" />}
+                <Editable id={`clases.trust.${i}.title`} type="text" as="h3" className="font-display font-bold text-ocean mb-1">
+                  {item.title}
+                </Editable>
+                <Editable id={`clases.trust.${i}.desc`} type="textarea" as="p" className="text-muted-foreground text-sm font-body">
+                  {item.desc}
+                </Editable>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -1,0 +1,26 @@
+{
+  "hosting": {
+    "public": "dist/public",
+    "predeploy": "pnpm build",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "function": "app"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs20",
+    "predeploy": "cd functions && npm install"
+  }
+}

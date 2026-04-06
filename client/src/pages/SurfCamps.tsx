@@ -7,32 +7,55 @@ import { IMAGES, SURF_CAMPS, WHATSAPP_URL } from "@/lib/data";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { useCMS } from "@/contexts/CMSContext";
+import { Editable } from "@/components/Editable";
 
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
 const stagger = { visible: { transition: { staggerChildren: 0.08 } } };
 
 export default function SurfCamps() {
+  const { content } = useCMS();
+
+  // Helper to get CMS value with fallback
+  const getV = (path: string, fallback: any) => {
+    const parts = path.split(".");
+    let current = content;
+    for (const part of parts) {
+      if (current === undefined || current === null) return fallback;
+      current = (current as any)[part];
+    }
+    return current !== undefined ? current : fallback;
+  };
+
   return (
     <div className="min-h-screen">
       <Navbar />
 
       {/* Hero */}
       <section className="relative pt-20 pb-20 bg-ocean overflow-hidden">
-        <div className="absolute inset-0 opacity-25">
-          <img src={IMAGES.surfSchool} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0">
+          <Editable id="surfCamps.hero.image" type="image" src={content.surfCamps.hero.image} alt="Hero Background" className="w-full h-full">
+            <div className="absolute inset-0 bg-ocean/70 pointer-events-none" />
+          </Editable>
         </div>
-        <div className="relative container pt-12">
-          <p className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">Temporada 2026</p>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white mb-4">Surf Camps</h1>
-          <p className="text-white/70 font-body text-lg max-w-2xl mb-6">
-            Fin de semana completo de inmersión en el surf. Alojamiento en Radisson Riviera, todas las comidas en Vento, surfer invitado, video análisis y certificado de nivel.
-          </p>
-          <div className="flex flex-wrap gap-4 text-white/60 text-sm font-body">
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Calendar className="w-4 h-4" /> 1 por mes, Viernes a Domingo</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Hotel className="w-4 h-4" /> 1 noche en Radisson Riviera</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Utensils className="w-4 h-4" /> Todas las comidas</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Users className="w-4 h-4" /> Máx. 12 personas</span>
+        <div className="relative container pt-12 pointer-events-none">
+          <div className="max-w-2xl pointer-events-auto">
+            <Editable id="surfCamps.hero.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
+              {content.surfCamps.hero.overline}
+            </Editable>
+            <Editable id="surfCamps.hero.title" type="text" as="h1" className="font-display text-4xl sm:text-5xl font-extrabold text-white mb-4">
+              {content.surfCamps.hero.title}
+            </Editable>
+            <Editable id="surfCamps.hero.description" type="textarea" as="p" className="text-white/70 font-body text-lg max-w-2xl mb-6">
+              {content.surfCamps.hero.description}
+            </Editable>
+            <div className="flex flex-wrap gap-4 text-white/60 text-sm font-body">
+              <Editable id="surfCamps.hero.info1" type="text" as="span" className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Calendar className="w-4 h-4" /> {getV("surfCamps.hero.info1", "1 por mes, Viernes a Domingo")}</Editable>
+              <Editable id="surfCamps.hero.info2" type="text" as="span" className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Hotel className="w-4 h-4" /> {getV("surfCamps.hero.info2", "1 noche en Radisson Riviera")}</Editable>
+              <Editable id="surfCamps.hero.info3" type="text" as="span" className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Utensils className="w-4 h-4" /> {getV("surfCamps.hero.info3", "Todas las comidas")}</Editable>
+              <Editable id="surfCamps.hero.info4" type="text" as="span" className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Users className="w-4 h-4" /> {getV("surfCamps.hero.info4", "Máx. 12 personas")}</Editable>
+            </div>
           </div>
         </div>
       </section>
@@ -96,10 +119,14 @@ export default function SurfCamps() {
       {/* CTA */}
       <section className="bg-ocean py-16">
         <div className="container text-center">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">Reserva Tu Surf Camp</h2>
-          <p className="text-white/60 font-body mb-6 max-w-xl mx-auto">Cupos limitados a 12 personas por camp. Incluye alojamiento en Radisson Riviera, todas las comidas y surfer invitado.</p>
+          <Editable id="surfCamps.cta.title" type="text" as="h2" className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">
+            {content.surfCamps.cta.title}
+          </Editable>
+          <Editable id="surfCamps.cta.description" type="text" as="p" className="text-white/60 font-body mb-6 max-w-xl mx-auto">
+            {content.surfCamps.cta.description}
+          </Editable>
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-coral hover:bg-coral-hover text-white px-8 py-3 rounded-md font-display font-semibold transition-colors">
-            Reservar por WhatsApp <ArrowRight className="w-4 h-4" />
+            <Editable id="surfCamps.cta.button" type="text" as="span">{content.surfCamps.cta.button}</Editable> <ArrowRight className="w-4 h-4" />
           </a>
         </div>
       </section>

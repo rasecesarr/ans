@@ -82,7 +82,12 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="container py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
           <p>&copy; {new Date().getFullYear()} ANS - Academia Nacional de Surf. Todos los derechos reservados.</p>
-          <p>Playa Caracol, Punta Chame, Panamá</p>
+          <div className="flex items-center gap-4">
+            <p>Playa Caracol, Punta Chame, Panamá</p>
+            <Link href="/admin/login" className="hover:text-white/40 transition-colors opacity-50 hover:opacity-100">
+              Admin
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,0 +1,146 @@
+{
+  "home": {
+    "hero": {
+      "overline": "Playa Caracol, Punta Chame",
+      "title": "Aprende a Surfear\ncon los Mejores",
+      "description": "Clases, Masterclasses, Surf Camps y Retreats con instructores certificados. La academia de surf más completa de Panamá.",
+      "cta1": "Ver Programas",
+      "cta2": "Contactar",
+      "image": "/hero-ans-tent.jpg"
+    },
+    "trust": [
+      { "id": "trust-1", "label": "Instructores Certificados" },
+      { "id": "trust-2", "label": "+5 Años de Experiencia" },
+      { "id": "trust-3", "label": "Playa Caracol, Chame" },
+      { "id": "trust-4", "label": "#1 en TripAdvisor" }
+    ],
+    "programs": {
+      "overline": "Nuestros Programas",
+      "title": "Tu Camino en el Surf",
+      "description": "Desde tu primera ola hasta maniobras avanzadas. Elige el programa que se adapta a tu nivel y objetivos."
+    },
+    "nextEvents": {
+      "overline": "Próximas Fechas",
+      "title": "No Te Pierdas Ni un Set",
+      "description": "Calendario de Masterclasses, Surf Camps y Retreats."
+    },
+    "radisson": {
+      "overline": "Nuestra Base",
+      "title": "Radisson Riviera Playa Caracol",
+      "description": "Disfruta de la mejor infraestructura de Playa Caracol. Alojamiento de primera clase, piscina frente al mar y acceso directo al mejor pico de surf.",
+      "image": "https://d2xsxph8kpxj0f.cloudfront.net/310419663032346231/UGpVxqvFa4a6FTLL6XQrah/WucPF3BBWfhK_6d0e84eb.jpg",
+      "button": "Ver Detalles"
+    },
+    "testimonials": {
+      "title": "Lo Que Dicen Nuestros Surfistas"
+    },
+    "cta": {
+      "title": "¿Listo para Tu Primera Ola?",
+      "description": "Únete a la academia de surf más reconocida de Panamá en Playa Caracol.",
+      "button": "Empezar Ahora"
+    }
+  },
+  "clases": {
+    "hero": {
+      "overline": "Programas ANS",
+      "title": "Clases de Surf",
+      "description": "Desde tu primera ola hasta perfeccionar tu técnica. Clases individuales con instructores certificados y paquetes con descuento para progresar más rápido.",
+      "image": "/hero-ans-tent.jpg"
+    },
+    "individual": {
+      "title": "Clases Individuales",
+      "description": "Elige tu nivel y reserva tu clase. Todos los equipos incluidos."
+    },
+    "packages": {
+      "title": "Paquetes de Clases",
+      "description": "Ahorra con nuestros paquetes. Transferibles y válidos por 3 meses."
+    },
+    "trust": [
+      { "id": "clases-trust-1", "title": "Instructores Certificados", "desc": "Todos nuestros instructores tienen certificación internacional ISA." },
+      { "id": "clases-trust-2", "title": "Seguro Incluido", "desc": "Todas las clases incluyen seguro de accidentes y equipo de seguridad." },
+      { "id": "clases-trust-3", "title": "Grupos Reducidos", "desc": "Máximo 4 alumnos por instructor para atención personalizada." }
+    ]
+  },
+  "masterclasses": {
+    "hero": {
+      "overline": "Programa 2026",
+      "title": "Masterclasses",
+      "description": "15 sesiones temáticas al año, cada dos semanas en sábados. Técnicas específicas con video análisis grupal, almuerzo incluido y certificado. Cupo limitado a 10 personas.",
+      "image": "/hero-masterclasses-group.jpg"
+    },
+    "cta": {
+      "title": "¿Quieres Reservar una Masterclass?",
+      "description": "Cupos limitados a 10 personas. Reserva tu lugar por WhatsApp.",
+      "button": "Reservar por WhatsApp"
+    },
+    "items": {
+      "duck-dive-paddling": {
+        "info": {
+          "date": "10 de Mayo, 2026",
+          "schedule": "9:00 AM - 3:00 PM",
+          "capacity": "Máximo 10 personas",
+          "location": "Playa Caracol, Punta Chame, Panamá"
+        }
+      }
+    }
+  },
+  "surfCamps": {
+    "hero": {
+      "overline": "Inmersión Total",
+      "title": "Surf Camps",
+      "description": "Vive la experiencia de surf definitiva. 3 a 5 días con alojamiento en el Radisson Riviera, todas las comidas, video análisis y clases intensivas.",
+      "image": "/hero-ans-tent.jpg"
+    },
+    "items": {
+      "launch-camp": {
+        "title": "Launch Camp",
+        "description": "Patea el año con la mejor energía en nuestro primer Surf Camp del 2026.",
+        "image": "/hero-ans-tent.jpg"
+      }
+    },
+    "cta": {
+      "title": "¿Dudas sobre los Surf Camps?",
+      "description": "Escríbenos para planes personalizados, grupos grandes o fechas privadas.",
+      "button": "Consultar por WhatsApp"
+    }
+  },
+  "retreats": {
+    "hero": {
+      "overline": "Surf & Zen",
+      "title": "Retreats",
+      "description": "Conecta con el océano y contigo mismo. Retiros de surf, yoga y bienestar en el Radisson Riviera Playa Caracol.",
+      "image": "https://d2xsxph8kpxj0f.cloudfront.net/310419663032346231/UGpVxqvFa4a6FTLL6XQrah/J9FoqOSnOtO3_84e8407f.jpg"
+    },
+    "items": {}
+  },
+  "nosotros": {
+    "hero": {
+      "overline": "Nuestra Historia",
+      "title": "Sobre Radisson Riviera",
+      "description": "Más de 5 años enseñando surf en Playa Caracol. Somos la academia de surf más completa de Panamá.",
+      "image": "https://d2xsxph8kpxj0f.cloudfront.net/310419663032346231/UGpVxqvFa4a6FTLL6XQrah/J9FoqOSnOtO3_84e8407f.jpg"
+    },
+    "story": {
+      "overline": "Quiénes Somos",
+      "title": "La Academia Nacional de Surf",
+      "content1": "ANS nació de la pasión por compartir el surf con todos. Ubicados en Playa Caracol, Punta Chame, tenemos las condiciones perfectas para aprender: olas consistentes, agua cálida y un entorno natural incomparable.",
+      "content2": "Nuestro equipo de instructores certificados ISA ha formado a cientos de surfistas, desde principiantes que nunca habían tocado una tabla hasta avanzados que buscan perfeccionar sus maniobras.",
+      "content3": "En alianza con el Radisson Riviera Playa Caracol, ofrecemos una experiencia completa que combina el mejor surf de Panamá con alojamiento de primera, gastronomía y bienestar."
+    },
+    "values": {
+      "overline": "Nuestros Valores",
+      "title": "Lo Que Nos Define",
+      "items": [
+        { "id": "val-1", "title": "Excelencia", "desc": "Instructores certificados ISA con formación continua y estándares internacionales." },
+        { "id": "val-2", "title": "Comunidad", "desc": "Creamos una familia de surfistas que se apoyan y crecen juntos." },
+        { "id": "val-3", "title": "Pasión", "desc": "Amamos el surf y transmitimos esa energía en cada clase y cada ola." },
+        { "id": "val-4", "title": "Conexión", "desc": "Respetamos el océano y promovemos el surf sostenible y responsable." }
+      ]
+    },
+    "location": {
+      "title": "Nuestra Ubicación",
+      "description": "Playa Caracol, Punta Chame, Panamá. A solo 1.5 horas de Ciudad de Panamá. El spot de surf más accesible del Pacífico panameño.",
+      "button": "Ver en Google Maps"
+    }
+  }
+}

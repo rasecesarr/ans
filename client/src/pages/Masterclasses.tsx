@@ -8,32 +8,43 @@ import { getEventStatus, getStatusBadgeColor } from "@/lib/dateUtils";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { useCMS } from "@/contexts/CMSContext";
+import { Editable } from "@/components/Editable";
 
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
 const stagger = { visible: { transition: { staggerChildren: 0.08 } } };
 
 export default function Masterclasses() {
+  const { content } = useCMS();
   return (
     <div className="min-h-screen">
       <Navbar />
 
       {/* Hero */}
       <section className="relative pt-20 pb-16 bg-ocean overflow-hidden">
-        <div className="absolute inset-0 opacity-30">
-          <img src="/hero-masterclasses-group.jpg" alt="Grupo ANS Surf con tablas en Playa Caracol" className="w-full h-full object-cover" style={{ objectPosition: 'center 40%' }} loading="lazy" />
+        <div className="absolute inset-0">
+          <Editable id="masterclasses.hero.image" type="image" src={content.masterclasses.hero.image} alt="Hero Background" className="w-full h-full">
+            <div className="absolute inset-0 bg-ocean/70 pointer-events-none" />
+          </Editable>
         </div>
-        <div className="relative container pt-12">
-          <p className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">Programa 2026</p>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white mb-4">Masterclasses</h1>
-          <p className="text-white/70 font-body text-lg max-w-2xl">
-            15 sesiones temáticas al año, cada dos semanas en sábados. Técnicas específicas con video análisis grupal, almuerzo incluido y certificado. Cupo limitado a 10 personas.
-          </p>
-          <div className="flex flex-wrap gap-4 mt-6 text-white/60 text-sm font-body">
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Calendar className="w-4 h-4" /> Sábados, cada 2 semanas</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Clock className="w-4 h-4" /> 9:00 AM - 3:00 PM</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Users className="w-4 h-4" /> Máx. 10 personas</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Waves className="w-4 h-4" /> $175 por sesión</span>
+        <div className="relative container pt-12 pointer-events-none">
+          <div className="max-w-2xl pointer-events-auto">
+            <Editable id="masterclasses.hero.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
+              {content.masterclasses.hero.overline}
+            </Editable>
+            <Editable id="masterclasses.hero.title" type="text" as="h1" className="font-display text-4xl sm:text-5xl font-extrabold text-white mb-4">
+              {content.masterclasses.hero.title}
+            </Editable>
+            <Editable id="masterclasses.hero.description" type="textarea" as="p" className="text-white/70 font-body text-lg max-w-2xl">
+              {content.masterclasses.hero.description}
+            </Editable>
+            <div className="flex flex-wrap gap-4 mt-6 text-white/60 text-sm font-body">
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Calendar className="w-4 h-4" /> Sábados, cada 2 semanas</span>
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Clock className="w-4 h-4" /> 9:00 AM - 3:00 PM</span>
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Users className="w-4 h-4" /> Máx. 10 personas</span>
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Waves className="w-4 h-4" /> $175 por sesión</span>
+            </div>
           </div>
         </div>
       </section>
@@ -83,10 +94,14 @@ export default function Masterclasses() {
       {/* CTA */}
       <section className="bg-ocean py-16">
         <div className="container text-center">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">¿Quieres Reservar una Masterclass?</h2>
-          <p className="text-white/60 font-body mb-6">Cupos limitados a 10 personas. Reserva tu lugar por WhatsApp.</p>
+          <Editable id="masterclasses.cta.title" type="text" as="h2" className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">
+            {content.masterclasses.cta.title}
+          </Editable>
+          <Editable id="masterclasses.cta.description" type="text" as="p" className="text-white/60 font-body mb-6">
+            {content.masterclasses.cta.description}
+          </Editable>
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-coral hover:bg-coral-hover text-white px-8 py-3 rounded-md font-display font-semibold transition-colors">
-            Reservar por WhatsApp <ArrowRight className="w-4 h-4" />
+            <Editable id="masterclasses.cta.button" type="text" as="span">{content.masterclasses.cta.button}</Editable> <ArrowRight className="w-4 h-4" />
           </a>
         </div>
       </section>

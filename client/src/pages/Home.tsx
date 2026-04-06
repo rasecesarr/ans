@@ -25,7 +25,11 @@ const stagger = {
   visible: { transition: { staggerChildren: 0.12 } },
 };
 
+import { useCMS } from "@/contexts/CMSContext";
+import { Editable } from "@/components/Editable";
+
 export default function Home() {
+  const { content } = useCMS();
   const nextMasterclass = MASTERCLASSES[0];
   const nextCamp = SURF_CAMPS[0];
   const nextRetreat = SURF_RETREATS[0];
@@ -35,38 +39,34 @@ export default function Home() {
       <Navbar />
 
       {/* ==================== HERO ==================== */}
-      <section className="relative h-screen min-h-[600px] max-h-[900px] flex items-center overflow-hidden">
+      <section className="relative h-screen min-h-[600px] max-h-[900px] flex items-center overflow-hidden font-display">
         <div className="absolute inset-0">
-          <img
-            src="/hero-ans-tent.jpg"
-            alt="ANS Academia Nacional de Surf en Playa Caracol, Punta Chame"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-ocean/70 via-ocean/50 to-ocean/80" />
+          <Editable id="home.hero.image" type="image" src={content.home.hero.image} alt="Hero Background" className="w-full h-full">
+            <div className="absolute inset-0 bg-gradient-to-b from-ocean/70 via-ocean/50 to-ocean/80 pointer-events-none" />
+          </Editable>
         </div>
-        <div className="relative container">
+        <div className="relative container pointer-events-none">
           <motion.div
             initial="hidden"
             animate="visible"
             variants={stagger}
-            className="max-w-2xl"
+            className="max-w-2xl pointer-events-auto"
           >
-            <motion.p variants={fadeUp} className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-3">
-              Playa Caracol, Punta Chame
-            </motion.p>
-            <motion.h1 variants={fadeUp} className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-5">
-              Aprende a Surfear<br />
-              <span className="text-coral">con los Mejores</span>
-            </motion.h1>
-            <motion.p variants={fadeUp} className="text-white/80 text-lg sm:text-xl font-body leading-relaxed mb-8 max-w-lg">
-              Clases, Masterclasses, Surf Camps y Retreats con instructores certificados. La academia de surf más completa de Panamá.
-            </motion.p>
+            <Editable id="home.hero.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-3">
+              {content.home.hero.overline}
+            </Editable>
+            <Editable id="home.hero.title" type="textarea" as="h1" className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-5 whitespace-pre-line">
+              {content.home.hero.title}
+            </Editable>
+            <Editable id="home.hero.description" type="textarea" as="p" className="text-white/80 text-lg sm:text-xl font-body leading-relaxed mb-8 max-w-lg">
+              {content.home.hero.description}
+            </Editable>
             <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
               <Link
                 href="/clases"
                 className="inline-flex items-center gap-2 bg-coral hover:bg-coral-hover text-white px-6 py-3 rounded-md font-display font-semibold transition-colors"
               >
-                Ver Programas <ArrowRight className="w-4 h-4" />
+                <Editable id="home.hero.cta1" type="text" as="span">{content.home.hero.cta1}</Editable> <ArrowRight className="w-4 h-4" />
               </Link>
               <a
                 href={WHATSAPP_URL}
@@ -74,7 +74,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white px-6 py-3 rounded-md font-display font-semibold backdrop-blur-sm transition-colors"
               >
-                Contactar
+                <Editable id="home.hero.cta2" type="text" as="span">{content.home.hero.cta2}</Editable>
               </a>
             </motion.div>
           </motion.div>
@@ -95,22 +95,17 @@ export default function Home() {
       {/* ==================== TRUST BAR ==================== */}
       <section className="bg-ocean py-6">
         <div className="container flex flex-wrap items-center justify-center gap-8 sm:gap-12 text-white/70 text-sm font-body">
-          <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-coral" />
-            <span>Instructores Certificados</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-coral" />
-            <span>+5 Años de Experiencia</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-coral" />
-            <span>Playa Caracol, Chame</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Star className="w-5 h-5 text-coral" />
-            <span>#1 en TripAdvisor</span>
-          </div>
+          {content.home.trust.map((item: any, i: number) => (
+            <div key={item.id} className="flex items-center gap-2">
+              {i === 0 && <Award className="w-5 h-5 text-coral" />}
+              {i === 1 && <Users className="w-5 h-5 text-coral" />}
+              {i === 2 && <MapPin className="w-5 h-5 text-coral" />}
+              {i === 3 && <Star className="w-5 h-5 text-coral" />}
+              <Editable id={`home.trust.${i}.label`} type="text" as="span">
+                {item.label}
+              </Editable>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -126,15 +121,15 @@ export default function Home() {
             variants={stagger}
             className="text-center mb-14"
           >
-            <motion.p variants={fadeUp} className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
-              Nuestros Programas
-            </motion.p>
-            <motion.h2 variants={fadeUp} className="font-display text-3xl sm:text-4xl font-extrabold text-ocean mb-4">
-              Tu Camino en el Surf
-            </motion.h2>
-            <motion.p variants={fadeUp} className="text-muted-foreground max-w-2xl mx-auto font-body text-lg">
-              Desde tu primera ola hasta maniobras avanzadas. Elige el programa que se adapta a tu nivel y objetivos.
-            </motion.p>
+            <Editable id="home.programs.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
+              {content.home.programs.overline}
+            </Editable>
+            <Editable id="home.programs.title" type="text" as="h2" className="font-display text-3xl sm:text-4xl font-extrabold text-ocean mb-4">
+              {content.home.programs.title}
+            </Editable>
+            <Editable id="home.programs.description" type="textarea" as="p" className="text-muted-foreground max-w-2xl mx-auto font-body text-lg">
+              {content.home.programs.description}
+            </Editable>
           </motion.div>
 
           <motion.div
@@ -237,12 +232,12 @@ export default function Home() {
             variants={stagger}
             className="text-center mb-14"
           >
-            <motion.p variants={fadeUp} className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
-              Próximos Eventos
-            </motion.p>
-            <motion.h2 variants={fadeUp} className="font-display text-3xl sm:text-4xl font-extrabold text-ocean mb-4">
-              No Te Pierdas lo Que Viene
-            </motion.h2>
+            <Editable id="home.nextEvents.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
+              {content.home.nextEvents.overline}
+            </Editable>
+            <Editable id="home.nextEvents.title" type="text" as="h2" className="font-display text-3xl sm:text-4xl font-extrabold text-ocean mb-4">
+              {content.home.nextEvents.title}
+            </Editable>
           </motion.div>
 
           <motion.div
@@ -324,15 +319,15 @@ export default function Home() {
         <div className="relative container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <p className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-3">
-                Alojamiento Premium
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white mb-5">
-                Radisson Riviera<br />Playa Caracol
-              </h2>
-              <p className="text-white/80 font-body text-lg leading-relaxed mb-6">
-                Nuestros Surf Camps y Retreats incluyen alojamiento en el Radisson Riviera, el resort más exclusivo de Playa Caracol. Habitaciones con vista al mar, piscina, restaurante Vento Beach Club y acceso directo a la playa.
-              </p>
+              <Editable id="home.radisson.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-3">
+                {content.home.radisson.overline}
+              </Editable>
+              <Editable id="home.radisson.title" type="text" as="h2" className="font-display text-3xl sm:text-4xl font-extrabold text-white mb-5 whitespace-pre-line">
+                {content.home.radisson.title}
+              </Editable>
+              <Editable id="home.radisson.description" type="textarea" as="p" className="text-white/80 font-body text-lg leading-relaxed mb-6">
+                {content.home.radisson.description}
+              </Editable>
               <ul className="space-y-3 text-white/70 font-body">
                 <li className="flex items-center gap-3">
                   <div className="w-2 h-2 bg-coral rounded-full shrink-0" />
@@ -365,8 +360,12 @@ export default function Home() {
       <section className="bg-foam py-20">
         <div className="container">
           <div className="text-center mb-12">
-            <p className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">Testimonios</p>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-ocean">Lo Que Dicen Nuestros Surfistas</h2>
+            <Editable id="home.testimonials.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
+              Testimonios
+            </Editable>
+            <Editable id="home.testimonials.title" type="text" as="h2" className="font-display text-3xl sm:text-4xl font-extrabold text-ocean">
+              {content.home.testimonials.title}
+            </Editable>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
@@ -400,12 +399,12 @@ export default function Home() {
       {/* ==================== CTA ==================== */}
       <section className="bg-ocean py-20">
         <div className="container text-center">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white mb-4">
-            ¿Listo para Surfear?
-          </h2>
-          <p className="text-white/70 font-body text-lg max-w-xl mx-auto mb-8">
-            Contáctanos por WhatsApp y reserva tu lugar. Cupos limitados en Masterclasses, Camps y Retreats.
-          </p>
+          <Editable id="home.cta.title" type="text" as="h2" className="font-display text-3xl sm:text-4xl font-extrabold text-white mb-4">
+            {content.home.cta.title}
+          </Editable>
+          <Editable id="home.cta.description" type="text" as="p" className="text-white/70 font-body text-lg max-w-xl mx-auto mb-8">
+            {content.home.cta.description}
+          </Editable>
           <div className="flex flex-wrap justify-center gap-4">
             <a
               href={WHATSAPP_URL}

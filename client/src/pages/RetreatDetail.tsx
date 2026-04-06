@@ -16,7 +16,9 @@ import StickyCTA from "@/components/StickyCTA";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import NotFound from "./NotFound";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useCMS } from "@/contexts/CMSContext";
+import { Editable } from "@/components/Editable";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7 } } };
 const stagger = { visible: { transition: { staggerChildren: 0.12 } } };
@@ -34,11 +36,41 @@ const GALLERY = [
 ];
 
 export default function RetreatDetail() {
+  const { content } = useCMS();
   const { slug } = useParams<{ slug: string }>();
-  const retreat = SURF_RETREATS.find((r) => r.slug === slug);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  const retreat = useMemo(() => {
+    const staticRetreat = SURF_RETREATS.find((r) => r.slug === slug);
+    if (!staticRetreat) return null;
+
+    // Merge with CMS content if available
+    const cmsItem = (content.retreats as any).items?.[slug as string];
+    if (cmsItem) {
+      return {
+        ...staticRetreat,
+        name: cmsItem.title || staticRetreat.name,
+        description: cmsItem.description || staticRetreat.description,
+        image: cmsItem.image || staticRetreat.image,
+      };
+    }
+    return staticRetreat;
+  }, [slug, content.retreats]);
+
   if (!retreat) return <NotFound />;
+
+  const baseKey = `retreats.items.${slug}`;
+
+  // Helper to get CMS value with fallback
+  const getV = (path: string, fallback: any) => {
+    const parts = path.split(".");
+    let current = content;
+    for (const part of parts) {
+      if (current === undefined || current === null) return fallback;
+      current = (current as any)[part];
+    }
+    return current !== undefined ? current : fallback;
+  };
 
   const retreatIndex = SURF_RETREATS.findIndex((r) => r.slug === slug);
   const otherRetreat = SURF_RETREATS.find((r) => r.slug !== slug);
@@ -69,8 +101,9 @@ export default function RetreatDetail() {
       ═══════════════════════════════════════════════════════════ */}
       <section className="relative min-h-[80vh] flex items-end overflow-hidden">
         <div className="absolute inset-0">
-          <img src={retreat.image} alt={retreat.name} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ocean via-ocean/50 to-transparent" />
+          <Editable id={`retreats.items.${slug}.image`} type="image" src={retreat.image} alt={retreat.name} className="w-full h-full">
+            <div className="absolute inset-0 bg-gradient-to-t from-ocean via-ocean/50 to-transparent pointer-events-none" />
+          </Editable>
         </div>
         <div className="relative container pb-14 pt-32">
           <Link href="/retreats" className="inline-flex items-center gap-1 text-white/60 hover:text-white text-sm font-body mb-6 transition-colors">
@@ -81,8 +114,12 @@ export default function RetreatDetail() {
             <span className="bg-white/15 text-white text-sm font-display px-3 py-1 rounded">{retreat.nights} Noches</span>
             <span className="bg-white/15 text-white text-sm font-display px-3 py-1 rounded flex items-center gap-1"><Star className="w-3 h-3" /> Experiencia Premium</span>
           </div>
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white mb-4 leading-[1.05]">{retreat.name}</h1>
-          <p className="text-white/80 font-body text-lg sm:text-xl max-w-3xl mb-8">{retreat.description}</p>
+          <Editable id={`retreats.items.${slug}.title`} type="text" as="h1" className="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white mb-4 leading-[1.05]">
+            {retreat.name}
+          </Editable>
+          <Editable id={`retreats.items.${slug}.description`} type="textarea" as="p" className="text-white/80 font-body text-lg sm:text-xl max-w-3xl mb-8">
+            {retreat.description}
+          </Editable>
 
           <div className="flex flex-wrap gap-5 text-white/70 text-sm font-body mb-8">
             <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 text-coral" /> {retreat.dates}</span>
@@ -104,14 +141,16 @@ export default function RetreatDetail() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════
-          INSPIRATIONAL QUOTE
-      ═══════════════════════════════════════════════════════════ */}
+      {/* INSPIRATIONAL QUOTE */}
       <section className="bg-ocean py-16">
         <div className="container text-center">
           <motion.blockquote initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} className="max-w-3xl mx-auto">
-            <p className="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-white italic leading-relaxed">"{quote.text}"</p>
-            <cite className="block mt-4 text-coral font-body text-sm not-italic tracking-wider uppercase">— {quote.author}</cite>
+            <Editable id={`${baseKey}.quote.text`} type="textarea" as="p" className="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-white italic leading-relaxed">
+              {getV(`${baseKey}.quote.text`, `"${quote.text}"`)}
+            </Editable>
+            <Editable id={`${baseKey}.quote.author`} type="text" as="cite" className="block mt-4 text-coral font-body text-sm not-italic tracking-wider uppercase">
+              {getV(`${baseKey}.quote.author`, `— ${quote.author}`)}
+            </Editable>
           </motion.blockquote>
         </div>
       </section>
@@ -124,39 +163,50 @@ export default function RetreatDetail() {
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
               <motion.div variants={fadeUp} className="relative">
-                <img src={g(0)} alt="Surf retreat experience" className="w-full h-[520px] object-cover rounded-lg shadow-xl" />
-                <div className="absolute -bottom-6 -right-6 bg-coral text-white p-5 rounded-lg shadow-lg hidden lg:block">
-                  <Sparkles className="w-6 h-6 mb-1" />
-                  <span className="font-display font-bold text-sm block">Experiencia Premium</span>
-                  <span className="text-white/80 text-xs">{retreat.nights} noches all-inclusive</span>
-                </div>
+                <Editable id={`${baseKey}.chapter1.image`} type="image" src={getV(`${baseKey}.chapter1.image`, g(0))} alt="Surf retreat experience" className="w-full h-[520px]">
+                  <div className="absolute -bottom-6 -right-6 bg-coral text-white p-5 rounded-lg shadow-lg hidden lg:block">
+                    <Sparkles className="w-6 h-6 mb-1" />
+                    <Editable id={`${baseKey}.chapter1.badge.title`} type="text" as="span" className="font-display font-bold text-sm block">
+                      {getV(`${baseKey}.chapter1.badge.title`, "Experiencia Premium")}
+                    </Editable>
+                    <Editable id={`${baseKey}.chapter1.badge.subtitle`} type="text" as="span" className="text-white/80 text-xs">
+                      {getV(`${baseKey}.chapter1.badge.subtitle`, `${retreat.nights} noches all-inclusive`)}
+                    </Editable>
+                  </div>
+                </Editable>
               </motion.div>
 
               <motion.div variants={fadeUp}>
-                <span className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">Capítulo 1</span>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2 mb-6">Más Que Un Viaje de Surf</h2>
-                <p className="text-foreground font-body text-lg leading-relaxed mb-6">
-                  Un Surf Retreat ANS no es un curso de surf con hotel. Es una experiencia transformacional de {retreat.nights} noches donde el surf es el vehículo, pero el destino eres tú. Cada día está diseñado para que crezcas como surfista, como persona, y como parte de una comunidad que comparte tu pasión.
-                </p>
-                <p className="text-muted-foreground font-body leading-relaxed mb-6">
-                  Imagínate despertar cada mañana en el Hotel Radisson Riviera, con el sonido de las olas como despertador. Desayuno con vista al Pacífico. Surf con instructores que conocen cada corriente de Playa Caracol. Almuerzo gourmet en Vento Beach Club. Excursiones a islas vírgenes. Cenas bajo las estrellas. Y al final de cada día, la satisfacción de saber que estás viviendo algo único.
-                </p>
-                <p className="text-muted-foreground font-body leading-relaxed mb-8">
-                  "{retreat.mission}"
-                </p>
+                <Editable id={`${baseKey}.chapter1.overline`} type="text" as="span" className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">
+                  {getV(`${baseKey}.chapter1.overline`, "Capítulo 1")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter1.title`} type="text" as="h2" className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2 mb-6">
+                  {getV(`${baseKey}.chapter1.title`, "Más Que Un Viaje de Surf")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter1.p1`} type="textarea" as="p" className="text-foreground font-body text-lg leading-relaxed mb-6">
+                  {getV(`${baseKey}.chapter1.p1`, `Un Surf Retreat ANS no es un curso de surf con hotel. Es una experiencia transformacional de ${retreat.nights} noches donde el surf es el vehículo, pero el destino eres tú. Cada día está diseñado para que crezcas como surfista, como persona, y como parte de una comunidad que comparte tu pasión.`)}
+                </Editable>
+                <Editable id={`${baseKey}.chapter1.p2`} type="textarea" as="p" className="text-muted-foreground font-body leading-relaxed mb-6">
+                  {getV(`${baseKey}.chapter1.p2`, "Imagínate despertar cada mañana en el Hotel Radisson Riviera, con el sonido de las olas como despertador. Desayuno con vista al Pacífico. Surf con instructores que conocen cada corriente de Playa Caracol. Almuerzo gourmet en Vento Beach Club. Excursiones a islas vírgenes. Cenas bajo las estrellas. Y al final de cada día, la satisfacción de saber que estás viviendo algo único.")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter1.mission`} type="textarea" as="p" className="text-muted-foreground font-body leading-relaxed mb-8 italic">
+                  {getV(`${baseKey}.chapter1.mission`, `"${retreat.mission}"`)}
+                </Editable>
 
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    { icon: <Waves className="w-5 h-5" />, label: "Surf Diario" },
-                    { icon: <Utensils className="w-5 h-5" />, label: "Pensión Completa" },
-                    { icon: <Anchor className="w-5 h-5" />, label: "Tours a Islas" },
-                    { icon: <Camera className="w-5 h-5" />, label: "Video & Fotos" },
-                    { icon: <Star className="w-5 h-5" />, label: "Surfer Invitado" },
-                    { icon: <Hotel className="w-5 h-5" />, label: `${retreat.nights} Noches Hotel` },
+                    { id: "surf", icon: <Waves className="w-5 h-5" />, label: "Surf Diario" },
+                    { id: "food", icon: <Utensils className="w-5 h-5" />, label: "Pensión Completa" },
+                    { id: "tours", icon: <Anchor className="w-5 h-5" />, label: "Tours a Islas" },
+                    { id: "media", icon: <Camera className="w-5 h-5" />, label: "Video & Fotos" },
+                    { id: "guest", icon: <Star className="w-5 h-5" />, label: "Surfer Invitado" },
+                    { id: "hotel", icon: <Hotel className="w-5 h-5" />, label: `${retreat.nights} Noches Hotel` },
                   ].map((item, i) => (
                     <div key={i} className="bg-white rounded-lg p-4 shadow-sm border border-sand/50 text-center">
                       <div className="text-coral flex justify-center mb-2">{item.icon}</div>
-                      <span className="font-display font-bold text-ocean text-xs">{item.label}</span>
+                      <Editable id={`${baseKey}.chapter1.features.${item.id}`} type="text" as="span" className="font-display font-bold text-ocean text-xs">
+                        {getV(`${baseKey}.chapter1.features.${item.id}`, item.label)}
+                      </Editable>
                     </div>
                   ))}
                 </div>
@@ -180,14 +230,18 @@ export default function RetreatDetail() {
         <div className="container">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} className="max-w-3xl mx-auto text-center">
             <motion.div variants={fadeUp}>
-              <span className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">Capítulo 2</span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2 mb-6">¿Es Este Retreat Para Ti?</h2>
-              <p className="text-foreground font-body text-lg leading-relaxed mb-4">
-                Este retreat es para ti si buscas más que vacaciones. Si quieres una semana que te devuelva la energía, te conecte con la naturaleza, y te deje con habilidades nuevas y amistades para toda la vida.
-              </p>
-              <p className="text-muted-foreground font-body leading-relaxed mb-10">
-                No necesitas ser un surfista experto. Necesitas tener ganas de vivir algo diferente. De soltar el teléfono, meter los pies en la arena, y dejarte llevar por el ritmo del océano durante {retreat.nights} días.
-              </p>
+              <Editable id={`${baseKey}.chapter2.overline`} type="text" as="span" className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">
+                {getV(`${baseKey}.chapter2.overline`, "Capítulo 2")}
+              </Editable>
+              <Editable id={`${baseKey}.chapter2.title`} type="text" as="h2" className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2 mb-6">
+                {getV(`${baseKey}.chapter2.title`, "¿Es Este Retreat Para Ti?")}
+              </Editable>
+              <Editable id={`${baseKey}.chapter2.p1`} type="textarea" as="p" className="text-foreground font-body text-lg leading-relaxed mb-4">
+                {getV(`${baseKey}.chapter2.p1`, "Este retreat es para ti si buscas más que vacaciones. Si quieres una semana que te devuelva la energía, te conecte con la naturaleza, y te deje con habilidades nuevas y amistades para toda la vida.")}
+              </Editable>
+              <Editable id={`${baseKey}.chapter2.p2`} type="textarea" as="p" className="text-muted-foreground font-body leading-relaxed mb-10">
+                {getV(`${baseKey}.chapter2.p2`, `No necesitas ser un surfista experto. Necesitas tener ganas de vivir algo diferente. De soltar el teléfono, meter los pies en la arena, y dejarte llevar por el ritmo del océano durante ${retreat.nights} días.`)}
+              </Editable>
             </motion.div>
 
             <motion.div variants={fadeUp} className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-xl mx-auto">
@@ -203,7 +257,9 @@ export default function RetreatDetail() {
                   <div className="w-6 h-6 rounded-full bg-coral/10 flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5 text-coral" />
                   </div>
-                  <span className="text-foreground font-body text-sm leading-relaxed">{trait}</span>
+                  <Editable id={`${baseKey}.chapter2.traits.${i}`} type="text" as="span" className="text-foreground font-body text-sm leading-relaxed">
+                    {getV(`${baseKey}.chapter2.traits.${i}`, trait)}
+                  </Editable>
                 </div>
               ))}
             </motion.div>
@@ -216,17 +272,21 @@ export default function RetreatDetail() {
         <div className="container">
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-6 text-center">
             {[
-              { icon: <Moon className="w-6 h-6" />, label: "Noches", value: String(retreat.nights) },
-              { icon: <Users className="w-6 h-6" />, label: "Grupo", value: `${retreat.capacity} máx` },
-              { icon: <Waves className="w-6 h-6" />, label: "Sesiones Surf", value: `${retreat.days - 1}` },
-              { icon: <Utensils className="w-6 h-6" />, label: "Comidas", value: `${retreat.nights * 3}` },
-              { icon: <Compass className="w-6 h-6" />, label: "Tours", value: "2+" },
-              { icon: <Star className="w-6 h-6" />, label: "Pro Surfer", value: "Incluido" },
+              { id: "nights", icon: <Moon className="w-6 h-6" />, label: "Noches", value: String(retreat.nights) },
+              { id: "group", icon: <Users className="w-6 h-6" />, label: "Grupo", value: `${retreat.capacity} máx` },
+              { id: "surf", icon: <Waves className="w-6 h-6" />, label: "Sesiones Surf", value: `${retreat.days - 1}` },
+              { id: "food", icon: <Utensils className="w-6 h-6" />, label: "Comidas", value: `${retreat.nights * 3}` },
+              { id: "tours", icon: <Compass className="w-6 h-6" />, label: "Tours", value: "2+" },
+              { id: "guest", icon: <Star className="w-6 h-6" />, label: "Pro Surfer", value: "Incluido" },
             ].map((stat, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="flex flex-col items-center gap-1.5">
                 <div className="text-coral">{stat.icon}</div>
-                <span className="font-display font-bold text-ocean text-base">{stat.value}</span>
-                <span className="text-muted-foreground text-[10px] font-body uppercase tracking-wider">{stat.label}</span>
+                <Editable id={`${baseKey}.stats.${stat.id}.value`} type="text" as="span" className="font-display font-bold text-ocean text-base">
+                  {getV(`${baseKey}.stats.${stat.id}.value`, stat.value)}
+                </Editable>
+                <Editable id={`${baseKey}.stats.${stat.id}.label`} type="text" as="span" className="text-muted-foreground text-[10px] font-body uppercase tracking-wider">
+                  {getV(`${baseKey}.stats.${stat.id}.label`, stat.label)}
+                </Editable>
               </motion.div>
             ))}
           </div>
@@ -236,14 +296,17 @@ export default function RetreatDetail() {
       {/* MID-PAGE CTA */}
       <section className="relative py-20 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={IMAGES.surfSunset} alt="Sunset surf" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-ocean/80" />
+          <Editable id={`${baseKey}.cta1.image`} type="image" src={getV(`${baseKey}.cta1.image`, IMAGES.surfSunset)} alt="Sunset surf" className="w-full h-full">
+            <div className="absolute inset-0 bg-ocean/80" />
+          </Editable>
         </div>
         <div className="relative container text-center">
-          <h3 className="font-display text-2xl sm:text-4xl font-bold text-white mb-3">{retreat.nights} Noches. Una Transformación.</h3>
-          <p className="text-white/70 font-body text-lg max-w-xl mx-auto mb-8">
-            Surf, tours, pensión completa en Radisson Riviera. Solo {retreat.capacity} lugares.
-          </p>
+          <Editable id={`${baseKey}.cta1.title`} type="text" as="h3" className="font-display text-2xl sm:text-4xl font-bold text-white mb-3">
+            {getV(`${baseKey}.cta1.title`, `${retreat.nights} Noches. Una Transformación.`)}
+          </Editable>
+          <Editable id={`${baseKey}.cta1.description`} type="textarea" as="p" className="text-white/70 font-body text-lg max-w-xl mx-auto mb-8">
+            {getV(`${baseKey}.cta1.description`, `Surf, tours, pensión completa en Radisson Riviera. Solo ${retreat.capacity} lugares.`)}
+          </Editable>
           <a href={whatsappLink} target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-coral hover:bg-coral-hover text-white px-8 py-4 rounded-md font-display font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5">
             Reservar Mi Lugar — ${retreat.price.toLocaleString()} <ArrowRight className="w-5 h-5" />
@@ -258,9 +321,15 @@ export default function RetreatDetail() {
         <div className="container">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp} className="text-center mb-12">
-              <span className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">Capítulo 3</span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2">Tu Semana</h2>
-              <p className="text-muted-foreground font-body mt-3 max-w-xl mx-auto">Cada día es una aventura diferente. Aquí tienes un vistazo a lo que te espera.</p>
+              <Editable id={`${baseKey}.chapter3.overline`} type="text" as="span" className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">
+                {getV(`${baseKey}.chapter3.overline`, "Capítulo 3")}
+              </Editable>
+              <Editable id={`${baseKey}.chapter3.title`} type="text" as="h2" className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2">
+                {getV(`${baseKey}.chapter3.title`, "Tu Semana")}
+              </Editable>
+              <Editable id={`${baseKey}.chapter3.description`} type="textarea" as="p" className="text-muted-foreground font-body mt-3 max-w-xl mx-auto">
+                {getV(`${baseKey}.chapter3.description`, "Cada día es una aventura diferente. Aquí tienes un vistazo a lo que te espera.")}
+              </Editable>
             </motion.div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
@@ -270,25 +339,42 @@ export default function RetreatDetail() {
                     <div className="w-10 h-10 rounded-full bg-coral flex items-center justify-center text-white font-display font-bold text-sm">
                       {day.day.replace("Día ", "D")}
                     </div>
-                    <h4 className="font-display font-bold text-ocean text-sm">{day.day}</h4>
+                    <Editable id={`${baseKey}.schedule.items.${i}.title`} type="text" as="h4" className="font-display font-bold text-ocean text-sm">
+                      {getV(`${baseKey}.schedule.items.${i}.title`, day.day)}
+                    </Editable>
                   </div>
                   <div className="space-y-2">
                     {day.morning && (
                       <div className="flex items-start gap-2 text-xs font-body text-foreground">
                         <Sun className="w-3.5 h-3.5 text-coral shrink-0 mt-0.5" />
-                        <span><strong className="text-ocean">Mañana:</strong> {day.morning}</span>
+                        <span>
+                          <strong className="text-ocean">Mañana:</strong>{" "}
+                          <Editable id={`${baseKey}.schedule.items.${i}.morning`} type="text" as="span">
+                            {getV(`${baseKey}.schedule.items.${i}.morning`, day.morning)}
+                          </Editable>
+                        </span>
                       </div>
                     )}
                     {day.afternoon && (
                       <div className="flex items-start gap-2 text-xs font-body text-foreground">
                         <Compass className="w-3.5 h-3.5 text-coral shrink-0 mt-0.5" />
-                        <span><strong className="text-ocean">Tarde:</strong> {day.afternoon}</span>
+                        <span>
+                          <strong className="text-ocean">Tarde:</strong>{" "}
+                          <Editable id={`${baseKey}.schedule.items.${i}.afternoon`} type="text" as="span">
+                            {getV(`${baseKey}.schedule.items.${i}.afternoon`, day.afternoon)}
+                          </Editable>
+                        </span>
                       </div>
                     )}
                     {day.evening && (
                       <div className="flex items-start gap-2 text-xs font-body text-foreground">
                         <Moon className="w-3.5 h-3.5 text-coral shrink-0 mt-0.5" />
-                        <span><strong className="text-ocean">Noche:</strong> {day.evening}</span>
+                        <span>
+                          <strong className="text-ocean">Noche:</strong>{" "}
+                          <Editable id={`${baseKey}.schedule.items.${i}.evening`} type="text" as="span">
+                            {getV(`${baseKey}.schedule.items.${i}.evening`, day.evening)}
+                          </Editable>
+                        </span>
                       </div>
                     )}
                   </div>
@@ -301,10 +387,10 @@ export default function RetreatDetail() {
 
       {/* PHOTO GRID */}
       <section className="grid grid-cols-2 md:grid-cols-4 h-[400px] overflow-hidden">
-        <img src={g(4)} alt="Retreat life" className="w-full h-full object-cover" />
-        <img src={g(5)} alt="Nature" className="w-full h-full object-cover" />
-        <img src={g(6)} alt="Surf" className="w-full h-full object-cover hidden md:block" />
-        <img src={g(7)} alt="Community" className="w-full h-full object-cover hidden md:block" />
+        <Editable id={`${baseKey}.gallery2.img1`} type="image" src={getV(`${baseKey}.gallery2.img1`, g(4))} alt="Retreat life" className="w-full h-full" />
+        <Editable id={`${baseKey}.gallery2.img2`} type="image" src={getV(`${baseKey}.gallery2.img2`, g(5))} alt="Nature" className="w-full h-full" />
+        <Editable id={`${baseKey}.gallery2.img3`} type="image" src={getV(`${baseKey}.gallery2.img3`, g(6))} alt="Surf" className="w-full h-full md:block hidden" />
+        <Editable id={`${baseKey}.gallery2.img4`} type="image" src={getV(`${baseKey}.gallery2.img4`, g(7))} alt="Community" className="w-full h-full md:block hidden" />
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
@@ -315,33 +401,43 @@ export default function RetreatDetail() {
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
               <motion.div variants={fadeUp} className="order-2 lg:order-1">
-                <span className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">Capítulo 4</span>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2 mb-6">Tu Hogar Esta Semana</h2>
-                <p className="text-foreground font-body text-lg leading-relaxed mb-6">
-                  El Hotel Radisson Riviera en Playa Caracol es tu base durante los {retreat.nights} días del retreat. Habitaciones con vista al mar, piscina infinita frente al Pacífico, acceso directo a la playa, y todas las amenidades de un resort de primera clase.
-                </p>
-                <p className="text-muted-foreground font-body leading-relaxed mb-6">
-                  Después de cada sesión de surf, vuelves a un lugar donde todo está pensado para tu descanso y recuperación. La piscina para relajar los músculos. El restaurante para una comida que te recarga. Y tu habitación con la brisa del mar entrando por la ventana.
-                </p>
-                <p className="text-muted-foreground font-body leading-relaxed mb-6">
-                  No es camping. No es un hostel. Es un resort de verdad, porque creemos que la experiencia premium no termina cuando sales del agua.
-                </p>
+                <Editable id={`${baseKey}.chapter4.overline`} type="text" as="span" className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">
+                  {getV(`${baseKey}.chapter4.overline`, "Capítulo 4")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter4.title`} type="text" as="h2" className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2 mb-6">
+                  {getV(`${baseKey}.chapter4.title`, "Tu Hogar Esta Semana")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter4.p1`} type="textarea" as="p" className="text-foreground font-body text-lg leading-relaxed mb-6">
+                  {getV(`${baseKey}.chapter4.p1`, `El Hotel Radisson Riviera en Playa Caracol es tu base durante los ${retreat.nights} días del retreat. Habitaciones con vista al mar, piscina infinita frente al Pacífico, acceso directo a la playa, y todas las amenidades de un resort de primera clase.`)}
+                </Editable>
+                <Editable id={`${baseKey}.chapter4.p2`} type="textarea" as="p" className="text-muted-foreground font-body leading-relaxed mb-6">
+                  {getV(`${baseKey}.chapter4.p2`, "Después de cada sesión de surf, vuelves a un lugar donde todo está pensado para tu descanso y recuperación. La piscina para relajar los músculos. El restaurante para una comida que te recarga. Y tu habitación con la brisa del mar entrando por la ventana.")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter4.p3`} type="textarea" as="p" className="text-muted-foreground font-body leading-relaxed mb-6">
+                  {getV(`${baseKey}.chapter4.p3`, "No es camping. No es un hostel. Es un resort de verdad, porque creemos que la experiencia premium no termina cuando sales del agua.")}
+                </Editable>
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  {["Habitación con vista al mar", "Piscina infinita", "Restaurante Vento", "WiFi de alta velocidad", "Acceso directo a la playa", "Aire acondicionado", "Room service", "Estacionamiento gratuito"].map((amenity, i) => (
+                  {[
+                    "Habitación con vista al mar", "Piscina infinita", "Restaurante Vento", "WiFi de alta velocidad",
+                    "Acceso directo a la playa", "Aire acondicionado", "Room service", "Estacionamiento gratuito"
+                  ].map((amenity, i) => (
                     <div key={i} className="flex items-center gap-2 text-foreground font-body">
-                      <Check className="w-4 h-4 text-coral shrink-0" /> {amenity}
+                      <Check className="w-4 h-4 text-coral shrink-0" />
+                      <Editable id={`${baseKey}.chapter4.amenities.${i}`} type="text" as="span">
+                        {getV(`${baseKey}.chapter4.amenities.${i}`, amenity)}
+                      </Editable>
                     </div>
                   ))}
                 </div>
               </motion.div>
 
               <motion.div variants={fadeUp} className="order-1 lg:order-2 space-y-4">
-                <img src={IMAGES.radissonPool} alt="Piscina Radisson Riviera" className="w-full h-[320px] object-cover rounded-lg shadow-xl" />
+                <Editable id={`${baseKey}.chapter4.img1`} type="image" src={getV(`${baseKey}.chapter4.img1`, IMAGES.radissonPool)} alt="Piscina Radisson Riviera" className="w-full h-[320px]" />
                 <div className="grid grid-cols-2 gap-4">
-                  <img src={IMAGES.radissonAerial} alt="Radisson aéreo" className="w-full h-[180px] object-cover rounded-lg shadow-md" />
-                  <img src={IMAGES.radissonFront} alt="Radisson entrada" className="w-full h-[180px] object-cover rounded-lg shadow-md" />
+                  <Editable id={`${baseKey}.chapter4.img2`} type="image" src={getV(`${baseKey}.chapter4.img2`, IMAGES.radissonAerial)} alt="Radisson aéreo" className="w-full h-[180px]" />
+                  <Editable id={`${baseKey}.chapter4.img3`} type="image" src={getV(`${baseKey}.chapter4.img3`, IMAGES.radissonFront)} alt="Radisson entrada" className="w-full h-[180px]" />
                 </div>
-                <img src={IMAGES.radissonLounge} alt="Radisson lounge" className="w-full h-[200px] object-cover rounded-lg shadow-md" />
+                <Editable id={`${baseKey}.chapter4.img4`} type="image" src={getV(`${baseKey}.chapter4.img4`, IMAGES.radissonLounge)} alt="Radisson lounge" className="w-full h-[200px]" />
               </motion.div>
             </div>
           </motion.div>
@@ -356,29 +452,38 @@ export default function RetreatDetail() {
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
               <motion.div variants={fadeUp}>
-                <img src={IMAGES.ventoClub} alt="Vento Beach Club" className="w-full h-[420px] object-cover rounded-lg shadow-xl" />
+                <Editable id={`${baseKey}.chapter5.image`} type="image" src={getV(`${baseKey}.chapter5.image`, IMAGES.ventoClub)} alt="Vento Beach Club" className="w-full h-[420px]" />
               </motion.div>
               <motion.div variants={fadeUp}>
-                <span className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">Capítulo 5</span>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2 mb-6">Pensión Completa</h2>
-                <p className="text-foreground font-body text-lg leading-relaxed mb-6">
-                  Todas tus comidas están incluidas. Desde el desayuno energético antes del surf hasta la cena de despedida bajo las estrellas. Vento Beach Club es el corazón gastronómico de tu retreat.
-                </p>
-                <p className="text-muted-foreground font-body leading-relaxed mb-6">
-                  La comida no es un detalle menor — es parte fundamental de la experiencia. Menús diseñados para surfistas: nutritivos, variados, deliciosos. Con opciones para todas las dietas y restricciones alimentarias. Y siempre con la mejor vista del Pacífico.
-                </p>
+                <Editable id={`${baseKey}.chapter5.overline`} type="text" as="span" className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">
+                  {getV(`${baseKey}.chapter5.overline`, "Capítulo 5")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter5.title`} type="text" as="h2" className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2 mb-6">
+                  {getV(`${baseKey}.chapter5.title`, "Pensión Completa")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter5.p1`} type="textarea" as="p" className="text-foreground font-body text-lg leading-relaxed mb-6">
+                  {getV(`${baseKey}.chapter5.p1`, "Todas tus comidas están incluidas. Desde el desayuno energético antes del surf hasta la cena de despedida bajo las estrellas. Vento Beach Club es el corazón gastronómico de tu retreat.")}
+                </Editable>
+                <Editable id={`${baseKey}.chapter5.p2`} type="textarea" as="p" className="text-muted-foreground font-body leading-relaxed mb-6">
+                  {getV(`${baseKey}.chapter5.p2`, "La comida no es un detalle menor — es parte fundamental de la experiencia. Menús diseñados para surfistas: nutritivos, variados, deliciosos. Con opciones para todas las dietas y restricciones alimentarias. Y siempre con la mejor vista del Pacífico.")}
+                </Editable>
+
                 <div className="space-y-3">
                   {[
-                    { icon: <Sun className="w-5 h-5" />, meal: "Desayunos", desc: "Energéticos y variados — frutas, proteínas, jugos naturales" },
-                    { icon: <Coffee className="w-5 h-5" />, meal: "Snacks & Hidratación", desc: "Frutas, barras, agua y bebidas durante todo el día" },
-                    { icon: <Utensils className="w-5 h-5" />, meal: "Almuerzos", desc: "Menú completo post-surf con opciones para todos" },
-                    { icon: <Moon className="w-5 h-5" />, meal: "Cenas", desc: "Gastronomía de resort con noches temáticas especiales" },
+                    { id: "breakfast", icon: <Sun className="w-5 h-5" />, meal: "Desayunos", desc: "Energéticos y variados — frutas, proteínas, jugos naturales" },
+                    { id: "snacks", icon: <Coffee className="w-5 h-5" />, meal: "Snacks & Hidratación", desc: "Frutas, barras, agua y bebidas durante todo el día" },
+                    { id: "lunch", icon: <Utensils className="w-5 h-5" />, meal: "Almuerzos", desc: "Menú completo post-surf con opciones para todos" },
+                    { id: "dinner", icon: <Moon className="w-5 h-5" />, meal: "Cenas", desc: "Gastronomía de resort con noches temáticas especiales" },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-4 bg-white rounded-lg p-4 shadow-sm">
                       <div className="text-coral">{item.icon}</div>
                       <div>
-                        <span className="font-display font-bold text-ocean text-sm">{item.meal}</span>
-                        <p className="text-muted-foreground text-xs font-body">{item.desc}</p>
+                        <Editable id={`${baseKey}.chapter5.meals.${item.id}.title`} type="text" as="span" className="font-display font-bold text-ocean text-sm block">
+                          {getV(`${baseKey}.chapter5.meals.${item.id}.title`, item.meal)}
+                        </Editable>
+                        <Editable id={`${baseKey}.chapter5.meals.${item.id}.desc`} type="text" as="p" className="text-muted-foreground text-xs font-body">
+                          {getV(`${baseKey}.chapter5.meals.${item.id}.desc`, item.desc)}
+                        </Editable>
                       </div>
                     </div>
                   ))}
@@ -396,39 +501,35 @@ export default function RetreatDetail() {
         <div className="container">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp} className="text-center mb-12">
-              <span className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">Capítulo 6</span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2">Más Allá del Surf</h2>
-              <p className="text-muted-foreground font-body mt-3 max-w-xl mx-auto">El retreat incluye experiencias que complementan tu transformación.</p>
+              <Editable id={`${baseKey}.chapter6.overline`} type="text" as="span" className="text-coral text-xs font-display font-semibold uppercase tracking-[0.2em]">
+                {getV(`${baseKey}.chapter6.overline`, "Capítulo 6")}
+              </Editable>
+              <Editable id={`${baseKey}.chapter6.title`} type="text" as="h2" className="font-display text-3xl sm:text-4xl font-bold text-ocean mt-2">
+                {getV(`${baseKey}.chapter6.title`, "Más Allá del Surf")}
+              </Editable>
+              <Editable id={`${baseKey}.chapter6.description`} type="textarea" as="p" className="text-muted-foreground font-body mt-3 max-w-xl mx-auto">
+                {getV(`${baseKey}.chapter6.description`, "El retreat incluye experiencias que complementan tu transformación.")}
+              </Editable>
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-              <motion.div variants={fadeUp} className="text-center">
-                <div className="w-16 h-16 rounded-full bg-coral/10 flex items-center justify-center mx-auto mb-4">
-                  <Anchor className="w-7 h-7 text-coral" />
-                </div>
-                <h3 className="font-display font-bold text-ocean text-lg mb-3">Tours a Islas</h3>
-                <p className="text-muted-foreground font-body text-sm leading-relaxed">
-                  Excursiones a Isla Otoque y otras islas vírgenes del Golfo de Panamá. Snorkel, playas desiertas, y la sensación de estar en el paraíso. Incluye transporte en bote y almuerzo.
-                </p>
-              </motion.div>
-              <motion.div variants={fadeUp} className="text-center">
-                <div className="w-16 h-16 rounded-full bg-coral/10 flex items-center justify-center mx-auto mb-4">
-                  <Waves className="w-7 h-7 text-coral" />
-                </div>
-                <h3 className="font-display font-bold text-ocean text-lg mb-3">Jet Ski & Aventura</h3>
-                <p className="text-muted-foreground font-body text-sm leading-relaxed">
-                  Tour en jet ski por la costa de Playa Caracol. Adrenalina pura con vistas increíbles del Pacífico panameño. Una experiencia que complementa perfectamente el surf.
-                </p>
-              </motion.div>
-              <motion.div variants={fadeUp} className="text-center">
-                <div className="w-16 h-16 rounded-full bg-coral/10 flex items-center justify-center mx-auto mb-4">
-                  <Heart className="w-7 h-7 text-coral" />
-                </div>
-                <h3 className="font-display font-bold text-ocean text-lg mb-3">Comunidad & Conexión</h3>
-                <p className="text-muted-foreground font-body text-sm leading-relaxed">
-                  Cenas grupales, fogatas en la playa, y momentos compartidos que crean lazos para toda la vida. El surfer invitado te acompaña durante todo el retreat, no solo en el agua.
-                </p>
-              </motion.div>
+              {[
+                { id: "tours", icon: <Anchor className="w-7 h-7 text-coral" />, title: "Tours a Islas", desc: "Excursiones a Isla Otoque y otras islas vírgenes del Golfo de Panamá. Snorkel, playas desiertas, y la sensación de estar en el paraíso. Incluye transporte en bote y almuerzo." },
+                { id: "jetski", icon: <Waves className="w-7 h-7 text-coral" />, title: "Jet Ski & Aventura", desc: "Tour en jet ski por la costa de Playa Caracol. Adrenalina pura con vistas increíbles del Pacífico panameño. Una experiencia que complementa perfectamente el surf." },
+                { id: "community", icon: <Heart className="w-7 h-7 text-coral" />, title: "Comunidad & Conexión", desc: "Cenas grupales, fogatas en la playa, y momentos compartidos que crean lazos para toda la vida. El surfer invitado te acompaña durante todo el retreat, no solo en el agua." },
+              ].map((item, i) => (
+                <motion.div key={i} variants={fadeUp} className="text-center">
+                  <div className="w-16 h-16 rounded-full bg-coral/10 flex items-center justify-center mx-auto mb-4">
+                    {item.icon}
+                  </div>
+                  <Editable id={`${baseKey}.chapter6.items.${item.id}.title`} type="text" as="h3" className="font-display font-bold text-ocean text-lg mb-3">
+                    {getV(`${baseKey}.chapter6.items.${item.id}.title`, item.title)}
+                  </Editable>
+                  <Editable id={`${baseKey}.chapter6.items.${item.id}.description`} type="textarea" as="p" className="text-muted-foreground font-body text-sm leading-relaxed">
+                    {getV(`${baseKey}.chapter6.items.${item.id}.description`, item.desc)}
+                  </Editable>
+                </motion.div>
+              ))}
             </div>
           </motion.div>
         </div>
@@ -447,32 +548,38 @@ export default function RetreatDetail() {
       <section className="bg-foam py-20">
         <div className="container">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-            <motion.h2 variants={fadeUp} className="font-display text-3xl font-bold text-ocean text-center mb-12">¿Qué Incluye Tu Retreat?</motion.h2>
+            <Editable id={`${baseKey}.included.title`} type="text" as="h2" className="font-display text-3xl font-bold text-ocean text-center mb-12">
+              {getV(`${baseKey}.included.title`, "¿Qué Incluye Tu Retreat?")}
+            </Editable>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
               <motion.div variants={fadeUp} className="bg-white rounded-lg p-8 shadow-sm border border-sand/50">
-                <h3 className="font-display font-bold text-ocean text-lg mb-6 flex items-center gap-2">
+                <Editable id={`${baseKey}.included.box1.title`} type="text" as="h3" className="font-display font-bold text-ocean text-lg mb-6 flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><Check className="w-4 h-4 text-green-600" /></div>
-                  Todo Incluido
-                </h3>
+                  {getV(`${baseKey}.included.box1.title`, "Todo Incluido")}
+                </Editable>
                 <div className="space-y-3">
                   {retreat.includes.map((item, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <Check className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
-                      <span className="text-foreground font-body text-sm">{item}</span>
+                      <Editable id={`${baseKey}.included.items.${i}`} type="text" as="span" className="text-foreground font-body text-sm">
+                        {getV(`${baseKey}.included.items.${i}`, item)}
+                      </Editable>
                     </div>
                   ))}
                 </div>
               </motion.div>
               <motion.div variants={fadeUp} className="bg-white rounded-lg p-8 shadow-sm border border-sand/50">
-                <h3 className="font-display font-bold text-ocean text-lg mb-6 flex items-center gap-2">
+                <Editable id={`${baseKey}.notIncluded.box2.title`} type="text" as="h3" className="font-display font-bold text-ocean text-lg mb-6 flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center"><X className="w-4 h-4 text-red-400" /></div>
-                  No Incluido
-                </h3>
+                  {getV(`${baseKey}.notIncluded.box2.title`, "No Incluido")}
+                </Editable>
                 <div className="space-y-3">
                   {["Vuelos internacionales", "Bebidas alcohólicas premium", "Seguro de viaje personal", "Suplemento habitación individual (consultar)", "Propinas (opcionales)"].map((item, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <X className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                      <span className="text-muted-foreground font-body text-sm">{item}</span>
+                      <Editable id={`${baseKey}.notIncluded.items.${i}`} type="text" as="span" className="text-muted-foreground font-body text-sm">
+                        {getV(`${baseKey}.notIncluded.items.${i}`, item)}
+                      </Editable>
                     </div>
                   ))}
                 </div>
@@ -485,28 +592,37 @@ export default function RetreatDetail() {
       {/* MEET THE TEAM */}
       <section className="relative py-20 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={IMAGES.beachAerial} alt="Playa Caracol" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-ocean/90" />
+          <Editable id={`${baseKey}.instructors.bg`} type="image" src={getV(`${baseKey}.instructors.bg`, IMAGES.beachAerial)} alt="Playa Caracol" className="w-full h-full">
+            <div className="absolute inset-0 bg-ocean/90" />
+          </Editable>
         </div>
         <div className="relative container text-center">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp}>
-              <h2 className="font-display text-3xl font-bold text-white mb-3">Tu Equipo de Retreat</h2>
-              <p className="text-white/70 font-body max-w-xl mx-auto mb-12">Un equipo dedicado a que tu experiencia sea inolvidable.</p>
+              <Editable id={`${baseKey}.instructors.title`} type="text" as="h2" className="font-display text-3xl font-bold text-white mb-3">
+                {getV(`${baseKey}.instructors.title`, "Tu Equipo de Retreat")}
+              </Editable>
+              <Editable id={`${baseKey}.instructors.description`} type="textarea" as="p" className="text-white/70 font-body max-w-xl mx-auto mb-12">
+                {getV(`${baseKey}.instructors.description`, "Un equipo dedicado a que tu experiencia sea inolvidable.")}
+              </Editable>
             </motion.div>
             <motion.div variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-4 gap-8 max-w-3xl mx-auto">
               {[
-                { name: "Head Coach", role: "Surf Lead ISA", img: IMAGES.surfAction },
-                { name: retreat.surferInvitado, role: "Guest Pro Surfer", img: IMAGES.surfLesson },
-                { name: "Fotógrafo", role: "Video & Foto", img: IMAGES.surfGroup },
-                { name: "Coordinador", role: "Logistics & Tours", img: IMAGES.surfSchool },
+                { id: "head", name: "Head Coach", role: "Surf Lead ISA", img: IMAGES.surfAction },
+                { id: "guest", name: retreat.surferInvitado, role: "Guest Pro Surfer", img: IMAGES.surfLesson },
+                { id: "photo", name: "Fotógrafo", role: "Video & Foto", img: IMAGES.surfGroup },
+                { id: "coord", name: "Coordinador", role: "Logistics & Tours", img: IMAGES.surfSchool },
               ].map((person, i) => (
                 <div key={i} className="flex flex-col items-center">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-3 border-coral shadow-lg mb-3">
-                    <img src={person.img} alt={person.name} className="w-full h-full object-cover" />
+                    <Editable id={`${baseKey}.instructors.items.${person.id}.img`} type="image" src={getV(`${baseKey}.instructors.items.${person.id}.img`, person.img)} alt={person.name} className="w-full h-full" />
                   </div>
-                  <span className="font-display font-bold text-white text-sm">{person.name}</span>
-                  <span className="text-coral text-xs font-body">{person.role}</span>
+                  <Editable id={`${baseKey}.instructors.items.${person.id}.name`} type="text" as="span" className="font-display font-bold text-white text-sm">
+                    {getV(`${baseKey}.instructors.items.${person.id}.name`, person.name)}
+                  </Editable>
+                  <Editable id={`${baseKey}.instructors.items.${person.id}.role`} type="text" as="span" className="text-coral text-xs font-body">
+                    {getV(`${baseKey}.instructors.items.${person.id}.role`, person.role)}
+                  </Editable>
                 </div>
               ))}
             </motion.div>
@@ -514,21 +630,26 @@ export default function RetreatDetail() {
         </div>
       </section>
 
-      {/* FAQ */}
       <section className="bg-foam py-20">
         <div className="container max-w-3xl">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-            <motion.h2 variants={fadeUp} className="font-display text-3xl font-bold text-ocean text-center mb-12">Preguntas Frecuentes</motion.h2>
+            <Editable id={`${baseKey}.faq.title`} type="text" as="h2" className="font-display text-3xl font-bold text-ocean text-center mb-12">
+              {getV(`${baseKey}.faq.title`, "Preguntas Frecuentes")}
+            </Editable>
             <motion.div variants={fadeUp} className="space-y-3">
               {faqs.map((faq, i) => (
                 <div key={i} className="bg-white rounded-lg shadow-sm border border-sand/50 overflow-hidden">
                   <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full flex items-center justify-between p-5 text-left">
-                    <span className="font-display font-bold text-ocean text-sm pr-4">{faq.q}</span>
+                    <Editable id={`${baseKey}.faq.items.${i}.q`} type="text" as="span" className="font-display font-bold text-ocean text-sm pr-4">
+                      {getV(`${baseKey}.faq.items.${i}.q`, faq.q)}
+                    </Editable>
                     <ChevronDown className={`w-5 h-5 text-coral shrink-0 transition-transform ${openFaq === i ? "rotate-180" : ""}`} />
                   </button>
                   {openFaq === i && (
                     <div className="px-5 pb-5 -mt-1">
-                      <p className="text-muted-foreground font-body text-sm leading-relaxed">{faq.a}</p>
+                      <Editable id={`${baseKey}.faq.items.${i}.a`} type="textarea" as="p" className="text-muted-foreground font-body text-sm leading-relaxed">
+                        {getV(`${baseKey}.faq.items.${i}.a`, faq.a)}
+                      </Editable>
                     </div>
                   )}
                 </div>
@@ -538,13 +659,17 @@ export default function RetreatDetail() {
         </div>
       </section>
 
-      {/* PERSONAL CTA */}
       <section className="bg-white py-12 border-y border-sand/30">
         <div className="container max-w-2xl text-center">
-          <p className="text-muted-foreground font-body mb-4">¿Tienes más preguntas? ¿Quieres hablar con alguien antes de reservar?</p>
+          <Editable id={`${baseKey}.personalCta.text`} type="textarea" as="p" className="text-muted-foreground font-body mb-4">
+            {getV(`${baseKey}.personalCta.text`, "¿Tienes más preguntas? ¿Quieres hablar con alguien antes de reservar?")}
+          </Editable>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href={whatsappCall} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ocean hover:text-coral font-display font-semibold transition-colors">
-              <Phone className="w-4 h-4" /> Habla con Nuestro Equipo →
+              <Phone className="w-4 h-4" />
+              <Editable id={`${baseKey}.personalCta.linkText`} type="text" as="span">
+                {getV(`${baseKey}.personalCta.linkText`, "Habla con Nuestro Equipo →")}
+              </Editable>
             </a>
             <span className="text-sand hidden sm:block">|</span>
             <span className="text-muted-foreground font-body text-sm">{WHATSAPP_NUMBER}</span>
@@ -552,40 +677,56 @@ export default function RetreatDetail() {
         </div>
       </section>
 
-      {/* BOOKING SUMMARY */}
       <section className="bg-foam py-16">
         <div className="container max-w-3xl">
           <div className="bg-white rounded-xl p-8 shadow-lg border-2 border-coral/20">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               <div>
-                <h3 className="font-display font-bold text-ocean text-xl mb-4">Resumen</h3>
+                <Editable id={`${baseKey}.summary.title`} type="text" as="h3" className="font-display font-bold text-ocean text-xl mb-4">
+                  {getV(`${baseKey}.summary.title`, "Resumen")}
+                </Editable>
                 <div className="space-y-3 text-sm">
                   {[
-                    { label: "Retreat", value: retreat.name },
-                    { label: "Fechas", value: retreat.dates },
-                    { label: "Duración", value: `${retreat.nights} noches, ${retreat.days} días` },
-                    { label: "Cupos", value: `${retreat.capacity} personas máximo` },
-                    { label: "Hotel", value: `Radisson Riviera (${retreat.nights} noches)` },
-                    { label: "Comidas", value: "Pensión completa" },
-                    { label: "Tours", value: "Isla Otoque + Jet Ski" },
-                    { label: "Extras", value: "Video, fotos, certificado" },
+                    { id: "retreat", label: "Retreat", value: retreat.name },
+                    { id: "dates", label: "Fechas", value: retreat.dates },
+                    { id: "duration", label: "Duración", value: `${retreat.nights} noches, ${retreat.days} días` },
+                    { id: "capacity", label: "Cupos", value: `${retreat.capacity} personas máximo` },
+                    { id: "hotel", label: "Hotel", value: `Radisson Riviera (${retreat.nights} noches)` },
+                    { id: "food", label: "Comidas", value: "Pensión completa" },
+                    { id: "tours", label: "Tours", value: "Isla Otoque + Jet Ski" },
+                    { id: "extras", label: "Extras", value: "Video, fotos, certificado" },
                   ].map((row, i) => (
                     <div key={i} className="flex justify-between py-2 border-b border-sand/30">
-                      <span className="text-muted-foreground font-body">{row.label}</span>
-                      <span className="font-semibold text-foreground font-body text-right">{row.value}</span>
+                      <Editable id={`${baseKey}.summary.items.${row.id}.label`} type="text" as="span" className="text-muted-foreground font-body">
+                        {getV(`${baseKey}.summary.items.${row.id}.label`, row.label)}
+                      </Editable>
+                      <Editable id={`${baseKey}.summary.items.${row.id}.value`} type="text" as="span" className="font-semibold text-foreground font-body text-right">
+                        {getV(`${baseKey}.summary.items.${row.id}.value`, row.value)}
+                      </Editable>
                     </div>
                   ))}
                 </div>
               </div>
               <div className="flex flex-col justify-center items-center text-center">
-                <span className="text-muted-foreground text-sm font-body mb-1">Precio por persona</span>
-                <div className="font-display font-extrabold text-5xl text-ocean mb-2">${retreat.price.toLocaleString()}</div>
-                <p className="text-muted-foreground text-xs font-body mb-6">{retreat.nights} noches all-inclusive en Radisson Riviera</p>
+                <Editable id={`${baseKey}.summary.priceLabel`} type="text" as="span" className="text-muted-foreground text-sm font-body mb-1">
+                  {getV(`${baseKey}.summary.priceLabel`, "Precio por persona")}
+                </Editable>
+                <div className="font-display font-extrabold text-5xl text-ocean mb-2">
+                  ${retreat.price.toLocaleString()}
+                </div>
+                <Editable id={`${baseKey}.summary.priceSubtext`} type="textarea" as="p" className="text-muted-foreground text-xs font-body mb-6">
+                  {getV(`${baseKey}.summary.priceSubtext`, `${retreat.nights} noches all-inclusive en Radisson Riviera`)}
+                </Editable>
                 <a href={whatsappLink} target="_blank" rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 bg-coral hover:bg-coral-hover text-white py-4 rounded-md font-display font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5">
-                  Reservar Mi Lugar <ArrowRight className="w-5 h-5" />
+                  <Editable id={`${baseKey}.summary.button`} type="text" as="span">
+                    {getV(`${baseKey}.summary.button`, "Reservar Mi Lugar")}
+                  </Editable>
+                  <ArrowRight className="w-5 h-5" />
                 </a>
-                <p className="text-muted-foreground text-xs mt-3 font-body">Solo {retreat.capacity} lugares. Reserva con anticipación.</p>
+                <Editable id={`${baseKey}.summary.footerText`} type="text" as="p" className="text-muted-foreground text-xs mt-3 font-body">
+                  {getV(`${baseKey}.summary.footerText`, `Solo ${retreat.capacity} lugares. Reserva con anticipación.`)}
+                </Editable>
               </div>
             </div>
           </div>
@@ -607,20 +748,25 @@ export default function RetreatDetail() {
         </section>
       )}
 
-      {/* FINAL CTA */}
       <section className="relative py-28 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={IMAGES.heroAerial} alt="Playa Caracol" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-ocean/80" />
+          <Editable id={`${baseKey}.finalCta.image`} type="image" src={getV(`${baseKey}.finalCta.image`, IMAGES.heroAerial)} alt="Playa Caracol" className="w-full h-full">
+            <div className="absolute inset-0 bg-ocean/80" />
+          </Editable>
         </div>
         <div className="relative container text-center">
-          <h2 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4">Tu Transformación Empieza Aquí.</h2>
-          <p className="text-white/70 font-body text-lg max-w-xl mx-auto mb-8">
-            {retreat.nights} noches en el Pacífico panameño. Surf, tours, pensión completa. Solo {retreat.capacity} lugares.
-          </p>
+          <Editable id={`${baseKey}.finalCta.title`} type="text" as="h2" className="font-display text-3xl sm:text-5xl font-bold text-white mb-4">
+            {getV(`${baseKey}.finalCta.title`, "Tu Transformación Empieza Aquí.")}
+          </Editable>
+          <Editable id={`${baseKey}.finalCta.description`} type="textarea" as="p" className="text-white/70 font-body text-lg max-w-xl mx-auto mb-8">
+            {getV(`${baseKey}.finalCta.description`, `${retreat.nights} noches en el Pacífico panameño. Surf, tours, pensión completa. Solo ${retreat.capacity} lugares.`)}
+          </Editable>
           <a href={whatsappLink} target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-coral hover:bg-coral-hover text-white px-10 py-5 rounded-md font-display font-bold text-xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5">
-            RESERVAR MI LUGAR <ArrowRight className="w-6 h-6" />
+            <Editable id={`${baseKey}.finalCta.button`} type="text" as="span">
+              {getV(`${baseKey}.finalCta.button`, "RESERVAR MI LUGAR")}
+            </Editable>
+            <ArrowRight className="w-6 h-6" />
           </a>
         </div>
       </section>

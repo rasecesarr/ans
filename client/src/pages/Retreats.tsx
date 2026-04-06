@@ -7,11 +7,14 @@ import { IMAGES, SURF_RETREATS, WHATSAPP_URL } from "@/lib/data";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { useCMS } from "@/contexts/CMSContext";
+import { Editable } from "@/components/Editable";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
 const stagger = { visible: { transition: { staggerChildren: 0.12 } } };
 
 export default function Retreats() {
+  const { content } = useCMS();
   return (
     <div className="min-h-screen">
       <Navbar />
@@ -19,21 +22,28 @@ export default function Retreats() {
       {/* Hero */}
       <section className="relative pt-20 pb-24 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={IMAGES.radissonPool} alt="Radisson Riviera" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-ocean/80 via-ocean/60 to-ocean/80" />
+          <Editable id="retreats.hero.image" type="image" src={content.retreats.hero.image} alt="Hero Background" className="w-full h-full">
+            <div className="absolute inset-0 bg-gradient-to-b from-ocean/80 via-ocean/60 to-ocean/80 pointer-events-none" />
+          </Editable>
         </div>
-        <div className="relative container pt-12 text-center">
-          <p className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">La Experiencia Definitiva</p>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-4">Surf Retreats</h1>
-          <p className="text-white/70 font-body text-lg max-w-2xl mx-auto mb-8">
-            5 noches en el Radisson Riviera. Surf diario con surfer invitado, tours a islas, pensión completa y la transformación que estabas buscando.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4 text-white/60 text-sm font-body">
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Moon className="w-4 h-4" /> 5 noches</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Hotel className="w-4 h-4" /> Radisson Riviera</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Utensils className="w-4 h-4" /> Pensión Completa</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Plane className="w-4 h-4" /> Tours Incluidos</span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Users className="w-4 h-4" /> Máx. 10 personas</span>
+        <div className="relative container pt-12 text-center pointer-events-none">
+          <div className="max-w-2xl mx-auto pointer-events-auto">
+            <Editable id="retreats.hero.overline" type="text" as="p" className="text-coral font-display font-semibold text-sm uppercase tracking-widest mb-2">
+              {content.retreats.hero.overline}
+            </Editable>
+            <Editable id="retreats.hero.title" type="text" as="h1" className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-4">
+              {content.retreats.hero.title}
+            </Editable>
+            <Editable id="retreats.hero.description" type="textarea" as="p" className="text-white/70 font-body text-lg max-w-2xl mx-auto mb-8">
+              {content.retreats.hero.description}
+            </Editable>
+            <div className="flex flex-wrap justify-center gap-4 text-white/60 text-sm font-body">
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Moon className="w-4 h-4" /> 5 noches</span>
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Hotel className="w-4 h-4" /> Radisson Riviera</span>
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Utensils className="w-4 h-4" /> Pensión Completa</span>
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Plane className="w-4 h-4" /> Tours Incluidos</span>
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded"><Users className="w-4 h-4" /> Máx. 10 personas</span>
+            </div>
           </div>
         </div>
       </section>
